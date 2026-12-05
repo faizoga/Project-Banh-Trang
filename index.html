@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sinnie's Store</title>
+    <!-- Chặn Google và các công cụ tìm kiếm lập chỉ mục công khai -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sinnie's Corner - Sổ tay gom món</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -11,86 +13,80 @@
     <style>
         .loader { border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        /* Ẩn thanh cuộn ngang */
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Header Navigation Tối ưu Mobile & PC -->
+    <!-- Header Navigation -->
     <nav class="bg-blue-600 text-white shadow-md sticky top-0 z-40">
         <div class="max-w-5xl mx-auto px-3 sm:px-4 flex justify-between h-14 items-center">
             <div class="flex items-center space-x-2 min-w-0">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white flex items-center justify-center shadow overflow-hidden flex-shrink-0">
                     <img id="storeLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23fbcfe8'/><text x='50%' y='55%' font-size='50' dominant-baseline='middle' text-anchor='middle'>🐾</text></svg>" alt="Logo" class="w-full h-full object-cover">
                 </div>
-                <span class="text-base sm:text-lg font-bold tracking-wide truncate">Sinnie's Store</span>
+                <div class="min-w-0">
+                    <span class="text-base sm:text-lg font-bold tracking-wide block truncate leading-tight">Sinnie's Corner</span>
+                    <span class="text-[10px] sm:text-xs text-blue-100 block truncate">Sổ tay gom món nhóm quen</span>
+                </div>
             </div>
             <div class="flex space-x-1.5 sm:space-x-2 flex-shrink-0">
-                <button onclick="switchTab('buyer')" id="navBuyer" class="px-2.5 sm:px-3 py-1 bg-white text-blue-600 rounded-md font-bold text-xs sm:text-sm transition shadow">Người Mua</button>
-                <button onclick="switchTab('seller')" id="navSeller" class="px-2.5 sm:px-3 py-1 bg-blue-700 text-white rounded-md font-bold text-xs sm:text-sm transition hover:bg-blue-800 shadow">Người Bán</button>
+                <button onclick="switchTab('buyer')" id="navBuyer" class="px-2.5 sm:px-3 py-1 bg-white text-blue-600 rounded-md font-bold text-xs sm:text-sm transition shadow">Đăng ký món</button>
+                <button onclick="switchTab('seller')" id="navSeller" class="px-2.5 sm:px-3 py-1 bg-blue-700 text-white rounded-md font-bold text-xs sm:text-sm transition hover:bg-blue-800 shadow">Quản lý gom</button>
             </div>
         </div>
     </nav>
 
     <div class="max-w-5xl mx-auto p-3 sm:p-4 space-y-4 sm:space-y-6 flex-grow w-full">
         
-        <!-- ================= GIAO DIỆN NGƯỜI MUA ================= -->
+        <!-- ================= GIAO DIỆN NGƯỜI ĐĂNG KÝ MÓN ================= -->
         <div id="buyerView" class="space-y-4 sm:space-y-6">
             <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-gray-800">Danh sách Sản phẩm</h2>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3 sm:mb-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-800">Danh sách món hôm nay</h2>
+                    <span class="text-xs text-gray-500">Mức đóng góp dự kiến cho từng phần</span>
+                </div>
                 <div id="buyerProductList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
-                    <div class="col-span-full text-center text-gray-500 py-8"><div class="loader mx-auto mb-2"></div> Đang tải dữ liệu...</div>
+                    <div class="col-span-full text-center text-gray-500 py-8"><div class="loader mx-auto mb-2"></div> Đang tải danh sách...</div>
                 </div>
             </div>
 
             <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-gray-800">Giỏ hàng của bạn</h2>
-                <div id="cartContainer" class="space-y-2 mb-3 empty:text-gray-500 text-sm">Chưa có sản phẩm nào.</div>
+                <h2 class="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-gray-800">Phiếu đăng ký dự trù của bạn</h2>
+                <div id="cartContainer" class="space-y-2 mb-3 empty:text-gray-500 text-sm">Chưa chọn món nào.</div>
                 <div class="flex justify-between items-center font-bold text-base sm:text-lg border-t pt-3">
-                    <span>Tổng tiền:</span>
+                    <span>Chi phí dự kiến:</span>
                     <span id="cartTotal" class="text-red-600">0đ</span>
                 </div>
             </div>
 
             <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100 space-y-3 sm:space-y-4">
-                <h2 class="text-lg sm:text-xl font-bold text-gray-800">Thông tin người đặt</h2>
+                <h2 class="text-lg sm:text-xl font-bold text-gray-800">Thông tin người đăng ký</h2>
                 <div class="space-y-3">
-                    <input type="text" id="customerName" placeholder="Họ và tên người đặt" class="w-full p-2.5 sm:p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
-                    <button onclick="placeOrder()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 sm:py-3 rounded-lg shadow transition text-base sm:text-lg">XÁC NHẬN ĐẶT HÀNG</button>
-                </div>
+                    <input type="text" id="customerName" placeholder="Tên hoặc biệt danh của bạn (để tránh nhầm phần)..." class="w-full p-2.5 sm:p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm sm:text-base">
+                    
+                    <div class="bg-blue-50/80 border border-blue-100 rounded-lg p-3 text-xs sm:text-sm text-blue-900">
+                        💬 <strong>Lưu ý:</strong> Trang này chỉ dùng để ghi nhận số lượng món cho nhóm quen. Sau khi gửi phiếu, người gom đơn sẽ nhắn tin xác nhận và gửi thông tin thanh toán riêng qua <strong>Lotus Chat</strong>.
+                    </div>
 
-                <div id="buyerPaymentInfo" class="hidden bg-blue-50 p-3 sm:p-4 rounded-xl border border-blue-100 text-center mt-3 space-y-3">
-                     <p class="font-bold text-blue-800 text-sm sm:text-base">Thông tin thanh toán:</p>
-                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div id="momoContainer" class="hidden bg-white p-3 rounded-xl border shadow-sm flex flex-col items-center">
-                              <img id="buyerMomoImg" src="" class="h-32 sm:h-36 object-contain rounded mb-2 border p-1">
-                              <span class="inline-block bg-pink-100 text-pink-700 text-xs font-bold px-2.5 py-1 rounded-full mb-1">💜 Ví MoMo</span>
-                              <div id="buyerMomoInfo" class="text-xs text-gray-600 whitespace-pre-wrap"></div>
-                          </div>
-                          <div id="zaloContainer" class="hidden bg-white p-3 rounded-xl border shadow-sm flex flex-col items-center">
-                              <img id="buyerZaloImg" src="" class="h-32 sm:h-36 object-contain rounded mb-2 border p-1">
-                              <span class="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full mb-1">💙 ZaloPay</span>
-                              <div id="buyerZaloInfo" class="text-xs text-gray-600 whitespace-pre-wrap"></div>
-                          </div>
-                     </div>
+                    <button onclick="placeOrder()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 sm:py-3 rounded-lg shadow transition text-base sm:text-lg">GỬI PHIẾU ĐĂNG KÝ DỰ TRÙ</button>
                 </div>
             </div>
         </div>
 
-        <!-- ================= GIAO DIỆN NGƯỜI BÁN (ADMIN) ================= -->
+        <!-- ================= GIAO DIỆN QUẢN LÝ GOM ĐƠN (ADMIN) ================= -->
         <div id="sellerView" class="hidden space-y-4 sm:space-y-6">
             <div class="flex justify-between items-center border-b pb-2">
                 <div class="flex space-x-1 sm:space-x-2">
-                    <button onclick="switchAdminTab('orders')" id="tabOrders" class="px-3 sm:px-4 py-1.5 sm:py-2 border-b-2 border-blue-600 text-blue-600 font-bold text-xs sm:text-base transition">Đơn hàng</button>
-                    <button onclick="switchAdminTab('products')" id="tabProducts" class="px-3 sm:px-4 py-1.5 sm:py-2 text-gray-500 font-semibold hover:text-blue-600 text-xs sm:text-base transition">Sản phẩm</button>
+                    <button onclick="switchAdminTab('orders')" id="tabOrders" class="px-3 sm:px-4 py-1.5 sm:py-2 border-b-2 border-blue-600 text-blue-600 font-bold text-xs sm:text-base transition">Phiếu đăng ký</button>
+                    <button onclick="switchAdminTab('products')" id="tabProducts" class="px-3 sm:px-4 py-1.5 sm:py-2 text-gray-500 font-semibold hover:text-blue-600 text-xs sm:text-base transition">Danh sách món</button>
                     <button onclick="switchAdminTab('settings')" id="tabSettings" class="px-3 sm:px-4 py-1.5 sm:py-2 text-gray-500 font-semibold hover:text-blue-600 text-xs sm:text-base transition">Cài đặt</button>
                 </div>
-                <button onclick="adminLogout()" class="text-xs sm:text-sm bg-red-100 text-red-600 px-2.5 py-1 rounded font-semibold hover:bg-red-200 transition">Đăng xuất</button>
+                <button onclick="adminLogout()" class="text-xs sm:text-sm bg-red-100 text-red-600 px-2.5 py-1 rounded font-semibold hover:bg-red-200 transition">Thoát</button>
             </div>
 
-            <!-- Tab: Quản lý Đơn hàng -->
+            <!-- Tab: Quản lý Phiếu đăng ký -->
             <div id="adminOrders" class="space-y-3 sm:space-y-4">
                 <div class="bg-indigo-50/70 border border-indigo-100 p-3 sm:p-4 rounded-xl shadow-sm space-y-3">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -99,24 +95,24 @@
                             <input type="date" id="filterDate" onchange="filterOrdersByDate()" class="p-1.5 border rounded-lg bg-white text-xs sm:text-sm outline-none flex-grow">
                             <button onclick="clearDateFilter()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Bỏ lọc</button>
                         </div>
-                        <div class="text-xs sm:text-sm text-indigo-900 font-bold bg-white px-2.5 py-1 rounded-md border w-full sm:w-auto text-center" id="filterStatusText">Đơn chờ xử lý</div>
+                        <div class="text-xs sm:text-sm text-indigo-900 font-bold bg-white px-2.5 py-1 rounded-md border w-full sm:w-auto text-center" id="filterStatusText">Phiếu chờ chốt</div>
                     </div>
 
                     <div class="flex space-x-1.5 sm:space-x-2 border-t border-indigo-100 pt-2.5 overflow-x-auto hide-scrollbar">
-                        <button onclick="setOrderFilter('pending')" id="btnFilterPending" class="px-3 sm:px-4 py-1.5 bg-blue-600 text-white text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap transition shadow-sm border border-transparent">Chờ xử lý</button>
-                        <button onclick="setOrderFilter('completed')" id="btnFilterCompleted" class="px-3 sm:px-4 py-1.5 bg-white text-gray-600 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap hover:bg-gray-50 transition border border-gray-200">Đã hoàn thành</button>
-                        <button onclick="setOrderFilter('deleted')" id="btnFilterDeleted" class="px-3 sm:px-4 py-1.5 bg-white text-gray-600 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap hover:bg-gray-50 transition border border-gray-200">Thùng rác</button>
+                        <button onclick="setOrderFilter('pending')" id="btnFilterPending" class="px-3 sm:px-4 py-1.5 bg-blue-600 text-white text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap transition shadow-sm border border-transparent">Chờ chốt</button>
+                        <button onclick="setOrderFilter('completed')" id="btnFilterCompleted" class="px-3 sm:px-4 py-1.5 bg-white text-gray-600 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap hover:bg-gray-50 transition border border-gray-200">Đã chốt & thanh toán</button>
+                        <button onclick="setOrderFilter('deleted')" id="btnFilterDeleted" class="px-3 sm:px-4 py-1.5 bg-white text-gray-600 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap hover:bg-gray-50 transition border border-gray-200">Đã hủy</button>
                         <button onclick="setOrderFilter('all')" id="btnFilterAll" class="px-3 sm:px-4 py-1.5 bg-white text-gray-600 text-xs sm:text-sm font-bold rounded-lg whitespace-nowrap hover:bg-gray-50 transition border border-gray-200">Tất cả</button>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 text-xs sm:text-sm pt-2 border-t border-indigo-100">
                         <div class="bg-white p-2.5 sm:p-3 rounded-lg border border-indigo-100 shadow-sm">
-                            <span class="font-semibold text-gray-600 block mb-1">Thống kê món đang hiển thị:</span>
+                            <span class="font-semibold text-gray-600 block mb-1">Tổng hợp số lượng món cần chuẩn bị:</span>
                             <div id="summaryProductCounts" class="space-y-1 text-indigo-900 font-medium">Đang tính toán...</div>
                         </div>
                         <div class="bg-white p-2.5 sm:p-3 rounded-lg border border-indigo-100 shadow-sm flex flex-col justify-between">
-                            <span class="font-semibold text-gray-600 block mb-1">Tổng đơn hiển thị:</span>
-                            <div class="text-xl sm:text-2xl font-extrabold text-blue-600" id="summaryTotalOrders">0 đơn hàng</div>
+                            <span class="font-semibold text-gray-600 block mb-1">Tổng số phiếu hiển thị:</span>
+                            <div class="text-xl sm:text-2xl font-extrabold text-blue-600" id="summaryTotalOrders">0 phiếu</div>
                         </div>
                     </div>
                 </div>
@@ -126,26 +122,26 @@
                 </div>
             </div>
 
-            <!-- Tab: Quản lý Sản phẩm -->
+            <!-- Tab: Quản lý Danh sách món -->
             <div id="adminProducts" class="hidden space-y-4 sm:space-y-6">
                 <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 id="productFormTitle" class="font-bold text-base sm:text-lg mb-3">Thêm sản phẩm mới</h3>
+                    <h3 id="productFormTitle" class="font-bold text-base sm:text-lg mb-3">Thêm món mới vào sổ tay</h3>
                     <input type="hidden" id="editProductId" value="">
                     <div class="space-y-3">
-                        <input type="text" id="newProductName" placeholder="Tên sản phẩm..." class="w-full p-2.5 border rounded-lg outline-none text-sm">
-                        <input type="number" id="newProductPrice" placeholder="Giá bán (VNĐ)..." class="w-full p-2.5 border rounded-lg outline-none text-sm">
+                        <input type="text" id="newProductName" placeholder="Tên món..." class="w-full p-2.5 border rounded-lg outline-none text-sm">
+                        <input type="number" id="newProductPrice" placeholder="Mức đóng góp dự kiến (VNĐ)..." class="w-full p-2.5 border rounded-lg outline-none text-sm">
                         <div>
-                            <label class="block text-xs sm:text-sm text-gray-600 mb-1">Hình ảnh sản phẩm (Tỷ lệ 4:3):</label>
+                            <label class="block text-xs sm:text-sm text-gray-600 mb-1">Hình ảnh minh họa (Tỷ lệ 4:3):</label>
                             <input type="file" id="newProductImage" accept="image/*" onchange="handleImageSelection(event, 'product')" class="w-full p-2 border rounded-lg outline-none text-xs sm:text-sm bg-gray-50">
                         </div>
                         <div class="flex space-x-2">
-                            <button id="saveProductBtn" onclick="saveProduct()" class="bg-blue-600 text-white px-4 py-2.5 rounded-lg font-bold hover:bg-blue-700 flex-1 transition shadow-sm text-sm">Thêm Sản Phẩm</button>
+                            <button id="saveProductBtn" onclick="saveProduct()" class="bg-blue-600 text-white px-4 py-2.5 rounded-lg font-bold hover:bg-blue-700 flex-1 transition shadow-sm text-sm">Thêm Món</button>
                             <button id="cancelEditBtn" onclick="resetProductForm()" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-bold hover:bg-gray-400 hidden transition shadow-sm text-sm">Hủy</button>
                         </div>
                     </div>
                 </div>
                 <div>
-                    <h3 class="font-bold text-base sm:text-lg mb-3">Sản phẩm đang bán</h3>
+                    <h3 class="font-bold text-base sm:text-lg mb-3">Các món đang mở gom</h3>
                     <div id="adminProductList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
                 </div>
             </div>
@@ -153,53 +149,39 @@
             <!-- Tab: Cài đặt -->
             <div id="adminSettings" class="hidden space-y-4 sm:space-y-6">
                 <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 class="font-bold text-base sm:text-lg mb-3">Logo / Icon Cửa hàng</h3>
+                    <h3 class="font-bold text-base sm:text-lg mb-3">Biểu tượng (Avatar) Sổ tay</h3>
                     <div class="flex items-center space-x-3 sm:space-x-4">
                         <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-100 border p-0.5 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-sm">
                             <img id="adminLogoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23fbcfe8'/><text x='50%' y='55%' font-size='50' dominant-baseline='middle' text-anchor='middle'>🐾</text></svg>" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-grow space-y-2 min-w-0">
-                            <label class="block text-xs text-gray-600">Tải lên hình ảnh logo mới (VUÔNG 1:1):</label>
+                            <label class="block text-xs text-gray-600">Tải lên ảnh đại diện mới (VUÔNG 1:1):</label>
                             <input type="file" id="logoInput" accept="image/*" onchange="handleLogoSelect(event)" class="w-full p-1 border rounded bg-gray-50 text-xs">
-                            <button onclick="saveLogoSettings()" class="bg-blue-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-700 transition shadow-sm">Lưu Logo Mới</button>
+                            <button onclick="saveLogoSettings()" class="bg-blue-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-700 transition shadow-sm">Lưu Biểu Tượng</button>
                         </div>
                     </div>
                 </div>
 
+                <!-- Ghi chú thông tin đối soát nội bộ (không hiển thị công khai trên trang đăng ký) -->
                 <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 class="font-bold text-base sm:text-lg mb-3">Cấu hình Thanh toán</h3>
+                    <h3 class="font-bold text-base sm:text-lg mb-1">Ghi chú đối soát nội bộ</h3>
+                    <p class="text-xs text-gray-500 mb-3">Thông tin này chỉ lưu cho người quản lý tiện sao chép gửi qua Lotus Chat, không hiển thị công khai trên trang đăng ký.</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-2.5 bg-pink-50 p-3 rounded-xl border border-pink-100">
-                            <h4 class="font-bold text-pink-700 text-sm">💜 Ví MoMo</h4>
-                            <div>
-                                <label class="block text-xs text-gray-600 mb-1">Mã QR MoMo:</label>
-                                <input type="file" id="momoQrInput" accept="image/*" class="w-full p-1 border rounded bg-white text-xs">
-                                <img id="momoPreview" src="" class="mt-2 h-20 sm:h-24 object-contain hidden border rounded p-1 bg-white shadow-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-600 mb-1">Thông tin MoMo (SĐT, Tên):</label>
-                                <textarea id="momoInfoInput" rows="2" placeholder="SĐT, Tên chủ ví..." class="w-full p-2 border rounded-lg text-xs sm:text-sm outline-none"></textarea>
-                            </div>
+                        <div class="space-y-2 bg-pink-50 p-3 rounded-xl border border-pink-100">
+                            <h4 class="font-bold text-pink-700 text-sm">💜 Ghi chú MoMo</h4>
+                            <textarea id="momoInfoInput" rows="2" placeholder="SĐT, Tên nhận tiền..." class="w-full p-2 border rounded-lg text-xs sm:text-sm outline-none bg-white"></textarea>
                         </div>
 
-                        <div class="space-y-2.5 bg-blue-50 p-3 rounded-xl border border-blue-100">
-                            <h4 class="font-bold text-blue-700 text-sm">💙 ZaloPay</h4>
-                            <div>
-                                <label class="block text-xs text-gray-600 mb-1">Mã QR ZaloPay:</label>
-                                <input type="file" id="zaloQrInput" accept="image/*" class="w-full p-1 border rounded bg-white text-xs">
-                                <img id="zaloPreview" src="" class="mt-2 h-20 sm:h-24 object-contain hidden border rounded p-1 bg-white shadow-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-600 mb-1">Thông tin ZaloPay (SĐT, Tên):</label>
-                                <textarea id="zaloInfoInput" rows="2" placeholder="SĐT, Tên chủ ví..." class="w-full p-2 border rounded-lg text-xs sm:text-sm outline-none"></textarea>
-                            </div>
+                        <div class="space-y-2 bg-blue-50 p-3 rounded-xl border border-blue-100">
+                            <h4 class="font-bold text-blue-700 text-sm">💙 Ghi chú ZaloPay / Ngân hàng</h4>
+                            <textarea id="zaloInfoInput" rows="2" placeholder="STK, Ngân hàng, Tên..." class="w-full p-2 border rounded-lg text-xs sm:text-sm outline-none bg-white"></textarea>
                         </div>
                     </div>
-                    <button onclick="savePaymentSettings()" class="bg-green-600 text-white px-4 py-2.5 sm:py-3 rounded-xl font-bold hover:bg-green-700 w-full mt-4 transition shadow text-sm sm:text-base">Lưu Cấu Hình Thanh Toán</button>
+                    <button onclick="savePaymentSettings()" class="bg-green-600 text-white px-4 py-2.5 sm:py-3 rounded-xl font-bold hover:bg-green-700 w-full mt-4 transition shadow text-sm sm:text-base">Lưu Ghi Chú Nội Bộ</button>
                 </div>
 
                 <div class="bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                    <h3 class="font-bold text-base sm:text-lg mb-3">Đổi mật khẩu Quản trị</h3>
+                    <h3 class="font-bold text-base sm:text-lg mb-3">Đổi mật khẩu Quản lý</h3>
                     <div class="space-y-2.5">
                         <input type="password" id="oldPwd" placeholder="Mật khẩu hiện tại..." class="w-full p-2.5 border rounded-lg outline-none bg-gray-50 text-sm">
                         <input type="password" id="newPwd" placeholder="Mật khẩu mới..." class="w-full p-2.5 border rounded-lg outline-none bg-gray-50 text-sm">
@@ -211,6 +193,10 @@
         </div>
 
     </div>
+
+    <footer class="text-center text-xs text-gray-400 py-4 border-t border-gray-100 mt-6">
+        © 2026 Sinnie's Corner • Công cụ ghi nhận món nội bộ nhóm quen
+    </footer>
 
     <!-- Modal Căn chỉnh Ảnh -->
     <div id="cropModal" class="fixed inset-0 bg-black bg-opacity-70 hidden z-50 flex items-center justify-center p-3">
@@ -260,11 +246,11 @@
         </div>
     </div>
 
-    <!-- Modal Nhập mật khẩu Admin -->
+    <!-- Modal Nhập mật khẩu Quản lý -->
     <div id="pwdModal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 flex items-center justify-center p-3">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-xs sm:max-w-sm">
             <div class="p-5">
-                <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-1">Khu vực Quản lý</h3>
+                <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-1">Khu vực Quản lý Gom đơn</h3>
                 <p class="text-xs text-gray-500 mb-3">Vui lòng nhập mật khẩu để truy cập.</p>
                 <input type="password" id="adminPwdInput" class="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none mb-3 text-sm" placeholder="Nhập mật khẩu...">
                 <div class="flex space-x-2">
@@ -337,39 +323,28 @@
             db.ref('settings/payment').on('value', (snapshot) => {
                 if(snapshot.exists()) {
                     paymentSettings = snapshot.val();
-                    if(paymentSettings.momoQr) {
-                        document.getElementById('momoPreview').src = paymentSettings.momoQr;
-                        document.getElementById('momoPreview').classList.remove('hidden');
-                    }
                     document.getElementById('momoInfoInput').value = paymentSettings.momoInfo || "";
-
-                    if(paymentSettings.zaloQr) {
-                        document.getElementById('zaloPreview').src = paymentSettings.zaloQr;
-                        document.getElementById('zaloPreview').classList.remove('hidden');
-                    }
                     document.getElementById('zaloInfoInput').value = paymentSettings.zaloInfo || "";
-
-                    renderPaymentInfoForBuyer();
                 }
-            }, (error) => console.warn("Lỗi tải Cài đặt Thanh toán:", error));
+            }, (error) => console.warn("Lỗi tải Ghi chú:", error));
 
             db.ref('settings/password').on('value', (snapshot) => {
                 if(snapshot.exists()) currentAdminPassword = snapshot.val();
-            }, (error) => console.warn("Lỗi tải mật khẩu Admin:", error));
+            }, (error) => console.warn("Lỗi tải mật khẩu:", error));
 
             db.ref('products').on('value', (snapshot) => {
                 products = snapshot.exists() ? snapshot.val() : {};
                 renderProductsForBuyer();
                 renderProductsForAdmin();
             }, (error) => {
-                document.getElementById('buyerProductList').innerHTML = `<div class="col-span-full text-center text-red-500 py-8 font-bold text-sm">Không thể tải sản phẩm.</div>`;
+                document.getElementById('buyerProductList').innerHTML = `<div class="col-span-full text-center text-red-500 py-8 font-bold text-sm">Không thể tải danh sách món.</div>`;
             });
 
             db.ref('orders').on('value', (snapshot) => {
                 rawOrdersData = snapshot.val() || {};
                 applyOrderFilters();
             }, (error) => {
-                document.getElementById('orderList').innerHTML = `<div class="text-center text-red-500 py-8 font-bold text-sm">Không thể tải dữ liệu đơn hàng.</div>`;
+                document.getElementById('orderList').innerHTML = `<div class="text-center text-red-500 py-8 font-bold text-sm">Không thể tải dữ liệu phiếu đăng ký.</div>`;
             });
 
             setupCropperEvents();
@@ -422,10 +397,10 @@
                 }
             }
             
-            let statusText = "Tất cả (Trừ Thùng rác)";
-            if(currentOrderFilter === 'pending') statusText = "Đơn chờ xử lý";
-            if(currentOrderFilter === 'completed') statusText = "Đơn đã hoàn thành";
-            if(currentOrderFilter === 'deleted') statusText = "Đơn đã xóa";
+            let statusText = "Tất cả (Trừ Đã hủy)";
+            if(currentOrderFilter === 'pending') statusText = "Phiếu chờ chốt";
+            if(currentOrderFilter === 'completed') statusText = "Phiếu đã chốt & thanh toán";
+            if(currentOrderFilter === 'deleted') statusText = "Phiếu đã hủy";
 
             if (selectedDateVal) {
                 statusText += ` | Ngày: ${selectedDateVal.split('-').reverse().join('/')}`;
@@ -453,23 +428,20 @@
                 let itemsHtml = '';
                 let orderTotal = 0;
                 
-                // Hiển thị từng món hàng trong đơn
                 for (let itemKey in data.items) {
                     const item = data.items[itemKey];
                     let itemControls = '';
                     
-                    // NẾU LÀ ĐƠN CHỜ XỬ LÝ -> CHO PHÉP CHỈNH SỬA / XÓA MÓN
                     if (status === 'pending') {
                         itemControls = `
                             <div class="flex items-center space-x-1 sm:space-x-2 flex-shrink-0 ml-auto">
                                 <button onclick="updateOrderItemQty('${key}', '${itemKey}', ${item.qty}, -1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-gray-200 text-gray-700 rounded font-bold hover:bg-gray-300 transition">-</button>
                                 <span class="text-xs sm:text-sm font-bold w-4 sm:w-5 text-center">${item.qty}</span>
                                 <button onclick="updateOrderItemQty('${key}', '${itemKey}', ${item.qty}, 1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-gray-200 text-gray-700 rounded font-bold hover:bg-gray-300 transition">+</button>
-                                <button onclick="removeOrderItem('${key}', '${itemKey}')" class="w-6 h-6 sm:w-7 sm:h-7 bg-red-100 text-red-600 rounded font-bold hover:bg-red-200 ml-1 transition" title="Xóa món này">✕</button>
+                                <button onclick="removeOrderItem('${key}', '${itemKey}')" class="w-6 h-6 sm:w-7 sm:h-7 bg-red-100 text-red-600 rounded font-bold hover:bg-red-200 ml-1 transition" title="Bỏ món này">✕</button>
                             </div>
                         `;
                     } else {
-                        // Nếu đã hoàn thành hoặc đã xóa thì chỉ hiện số lượng tĩnh
                         itemControls = `<span class="text-xs sm:text-sm text-gray-500 font-bold ml-auto flex-shrink-0">x${item.qty}</span>`;
                     }
 
@@ -491,7 +463,7 @@
 
                 totalRevenue += orderTotal;
 
-                const customerName = data.customer && data.customer.name ? data.customer.name : "Khách vãng lai";
+                const customerName = data.customer && data.customer.name ? data.customer.name : "Thành viên nhóm";
                 let dateStr = "";
                 if (data.timestamp) {
                     let d = new Date(data.timestamp);
@@ -503,20 +475,20 @@
                 if(status === 'deleted') bgClass = 'bg-gray-100 border-gray-300 opacity-75';
 
                 let statusBadge = '';
-                if(status === 'pending') statusBadge = '<span class="text-[10px] text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded-full font-bold">Chờ xử lý</span>';
-                if(status === 'completed') statusBadge = '<span class="text-[10px] text-green-700 bg-green-200 px-2 py-0.5 rounded-full font-bold">Hoàn thành</span>';
-                if(status === 'deleted') statusBadge = '<span class="text-[10px] text-gray-600 bg-gray-300 px-2 py-0.5 rounded-full font-bold">Đã xóa</span>';
+                if(status === 'pending') statusBadge = '<span class="text-[10px] text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded-full font-bold">Chờ chốt</span>';
+                if(status === 'completed') statusBadge = '<span class="text-[10px] text-green-700 bg-green-200 px-2 py-0.5 rounded-full font-bold">Đã chốt & thanh toán</span>';
+                if(status === 'deleted') statusBadge = '<span class="text-[10px] text-gray-600 bg-gray-300 px-2 py-0.5 rounded-full font-bold">Đã hủy</span>';
 
                 let actionButtons = '';
                 if (status === 'pending') {
                     actionButtons = `
-                        <button onclick="updateOrderStatus('${key}', 'completed')" class="flex-1 bg-green-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-green-600 transition shadow-sm">Hoàn thành</button>
-                        <button onclick="softDeleteOrder('${key}')" class="flex-1 bg-red-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-red-600 transition shadow-sm">Xóa đơn</button>
+                        <button onclick="updateOrderStatus('${key}', 'completed')" class="flex-1 bg-green-600 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-green-700 transition shadow-sm">Đã chốt & Xác nhận thanh toán</button>
+                        <button onclick="softDeleteOrder('${key}')" class="px-3 sm:px-4 bg-red-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-red-600 transition shadow-sm">Hủy phiếu</button>
                     `;
                 } else if (status === 'completed') {
                     actionButtons = `
-                        <button onclick="updateOrderStatus('${key}', 'pending')" class="flex-1 bg-yellow-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-yellow-600 transition shadow-sm">Hoàn tác</button>
-                        <button onclick="softDeleteOrder('${key}')" class="flex-1 bg-red-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-red-600 transition shadow-sm">Xóa đơn</button>
+                        <button onclick="updateOrderStatus('${key}', 'pending')" class="flex-1 bg-yellow-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-yellow-600 transition shadow-sm">Mở lại phiếu</button>
+                        <button onclick="softDeleteOrder('${key}')" class="flex-1 bg-red-500 text-white py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold hover:bg-red-600 transition shadow-sm">Hủy phiếu</button>
                     `;
                 } else if (status === 'deleted') {
                     actionButtons = `
@@ -529,7 +501,7 @@
                     <div class="p-3 sm:p-4 rounded-xl border shadow-sm ${bgClass} relative">
                         <div class="mb-3 border-b border-gray-200 pb-2 flex justify-between items-start gap-2">
                             <div class="flex items-center space-x-1.5 min-w-0">
-                                <span class="text-[11px] text-gray-500 font-semibold uppercase flex-shrink-0">Khách:</span>
+                                <span class="text-[11px] text-gray-500 font-semibold uppercase flex-shrink-0">Người đăng ký:</span>
                                 <span class="text-xs sm:text-sm font-bold text-blue-700 bg-white px-2 py-0.5 rounded border shadow-sm truncate">${customerName}</span>
                             </div>
                             <div class="flex flex-col items-end space-y-1 flex-shrink-0">
@@ -538,10 +510,9 @@
                             </div>
                         </div>
                         
-                        <!-- Khu vực hiển thị Món ăn -->
                         <div class="mb-3">${itemsHtml}</div>
                         
-                        <div class="font-extrabold text-red-600 mb-2.5 text-right text-base sm:text-lg border-t pt-2">${formatPrice(orderTotal)}</div>
+                        <div class="font-extrabold text-red-600 mb-2.5 text-right text-base sm:text-lg border-t pt-2">Dự trù: ${formatPrice(orderTotal)}</div>
                         <div class="flex space-x-2">
                             ${actionButtons}
                         </div>
@@ -550,7 +521,7 @@
                 count++;
             });
 
-            summaryTotalOrdersEl.innerText = count + " đơn hàng";
+            summaryTotalOrdersEl.innerText = count + " phiếu";
 
             if (Object.keys(productTotals).length > 0) {
                 let countsHtml = "";
@@ -562,18 +533,17 @@
                 }
                 summaryCountsEl.innerHTML = countsHtml;
             } else {
-                summaryCountsEl.innerHTML = '<span class="text-gray-500 italic">Không có sản phẩm nào.</span>';
+                summaryCountsEl.innerHTML = '<span class="text-gray-500 italic">Không có món nào.</span>';
             }
 
             if (count === 0) {
                 orderList.innerHTML = '<div class="text-center text-gray-500 py-8 bg-white rounded-xl border border-dashed text-xs sm:text-sm">Danh sách trống.</div>';
             } else {
                 let summaryColor = currentOrderFilter === 'deleted' ? 'bg-gray-200 text-gray-700' : 'bg-green-100 text-green-800';
-                orderList.innerHTML = `<div class="${summaryColor} p-2.5 sm:p-3 rounded-xl font-extrabold text-center mb-3 shadow-sm text-sm sm:text-base">Tổng tiền danh sách này: ${formatPrice(totalRevenue)}</div>` + orderList.innerHTML;
+                orderList.innerHTML = `<div class="${summaryColor} p-2.5 sm:p-3 rounded-xl font-extrabold text-center mb-3 shadow-sm text-sm sm:text-base">Tổng chi phí dự trù danh sách này: ${formatPrice(totalRevenue)}</div>` + orderList.innerHTML;
             }
         }
 
-        // --- CÁC HÀM XỬ LÝ SỐ LƯỢNG MÓN BÊN TRONG ĐƠN HÀNG ---
         function updateOrderItemQty(orderId, itemId, currentQty, delta) {
             const newQty = currentQty + delta;
             if (newQty <= 0) {
@@ -584,7 +554,7 @@
         }
 
         function removeOrderItem(orderId, itemId) {
-            showConfirmModal('Xóa món này khỏi đơn', 'Bạn có chắc chắn muốn bỏ món này khỏi đơn hàng của khách?', () => {
+            showConfirmModal('Bỏ món này khỏi phiếu', 'Bạn có chắc chắn muốn bỏ món này khỏi phiếu đăng ký?', () => {
                 db.ref(`orders/${orderId}/items/${itemId}`).remove().then(() => {
                     checkEmptyOrder(orderId);
                 });
@@ -592,18 +562,17 @@
         }
 
         function checkEmptyOrder(orderId) {
-            // Kiểm tra xem đơn hàng còn món nào không, nếu không còn thì tự động chuyển vào thùng rác
             db.ref(`orders/${orderId}/items`).once('value').then(snap => {
                 if (!snap.exists() || Object.keys(snap.val()).length === 0) {
                     db.ref(`orders/${orderId}`).update({ status: 'deleted' });
-                    showModal('Thông báo', 'Đơn hàng trống nên đã được tự động chuyển vào Thùng Rác.');
+                    showModal('Thông báo', 'Phiếu trống nên đã được tự động chuyển vào mục Đã hủy.');
                 }
             });
         }
 
         function updateOrderStatus(id, status) { db.ref('orders/' + id).update({ status: status }); }
-        function softDeleteOrder(id) { showConfirmModal('Xác nhận đưa vào Thùng Rác', 'Chuyển đơn này vào thùng rác?', () => db.ref('orders/' + id).update({ status: 'deleted' })); }
-        function hardDeleteOrder(id) { showConfirmModal('XÓA VĨNH VIỄN', 'Không thể khôi phục đơn này sau khi xóa hẳn. Bạn chắc chắn chứ?', () => db.ref('orders/' + id).remove()); }
+        function softDeleteOrder(id) { showConfirmModal('Xác nhận hủy phiếu', 'Chuyển phiếu này sang mục Đã hủy?', () => db.ref('orders/' + id).update({ status: 'deleted' })); }
+        function hardDeleteOrder(id) { showConfirmModal('XÓA VĨNH VIỄN', 'Không thể khôi phục phiếu này sau khi xóa hẳn. Bạn chắc chắn chứ?', () => db.ref('orders/' + id).remove()); }
 
         function handleLogoSelect(event) {
             const file = event.target.files[0];
@@ -615,15 +584,15 @@
         }
 
         function saveLogoSettings() {
-            if (!tempLogoBase64) return showModal('Thông báo', 'Vui lòng chọn tệp logo mới trước khi lưu.');
+            if (!tempLogoBase64) return showModal('Thông báo', 'Vui lòng chọn tệp ảnh đại diện mới trước khi lưu.');
             localStorage.setItem('store_logo_backup', tempLogoBase64);
             document.getElementById('storeLogoImg').src = tempLogoBase64;
             document.getElementById('adminLogoPreview').src = tempLogoBase64;
 
             db.ref('settings/logo').set(tempLogoBase64).then(() => {
-                showModal('Thành công', 'Đã cập nhật Logo mới!');
+                showModal('Thành công', 'Đã cập nhật biểu tượng mới!');
             }).catch(() => {
-                showModal('Thành công', 'Đã lưu Logo trên trình duyệt!');
+                showModal('Thành công', 'Đã lưu biểu tượng trên trình duyệt!');
             });
         }
 
@@ -698,38 +667,14 @@
             ctx.drawImage(cropImgObj, imgX * renderScale, imgY * renderScale, cropImgObj.width * imgScale * renderScale, cropImgObj.height * imgScale * renderScale);
             finalCroppedBase64 = canvas.toDataURL('image/jpeg', 0.85);
             document.getElementById('cropModal').classList.add('hidden');
-            showModal('Đã cắt ảnh', 'Ảnh sản phẩm đã sẵn sàng lưu.');
-        }
-
-        function renderPaymentInfoForBuyer() {
-            const container = document.getElementById('buyerPaymentInfo');
-            const momoContainer = document.getElementById('momoContainer');
-            const zaloContainer = document.getElementById('zaloContainer');
-
-            let hasMomo = paymentSettings.momoQr || paymentSettings.momoInfo;
-            let hasZalo = paymentSettings.zaloQr || paymentSettings.zaloInfo;
-
-            if (hasMomo || hasZalo) {
-                container.classList.remove('hidden');
-                if (hasMomo) {
-                    momoContainer.classList.remove('hidden');
-                    if (paymentSettings.momoQr) { document.getElementById('buyerMomoImg').src = paymentSettings.momoQr; document.getElementById('buyerMomoImg').classList.remove('hidden'); }
-                    document.getElementById('buyerMomoInfo').innerText = paymentSettings.momoInfo || "";
-                } else momoContainer.classList.add('hidden');
-
-                if (hasZalo) {
-                    zaloContainer.classList.remove('hidden');
-                    if (paymentSettings.zaloQr) { document.getElementById('buyerZaloImg').src = paymentSettings.zaloQr; document.getElementById('buyerZaloImg').classList.remove('hidden'); }
-                    document.getElementById('buyerZaloInfo').innerText = paymentSettings.zaloInfo || "";
-                } else zaloContainer.classList.add('hidden');
-            } else container.classList.add('hidden');
+            showModal('Đã cắt ảnh', 'Ảnh minh họa đã sẵn sàng lưu.');
         }
 
         function renderProductsForBuyer() {
             const list = document.getElementById('buyerProductList');
             list.innerHTML = '';
             if(Object.keys(products).length === 0) {
-                list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-4 text-sm">Chưa có sản phẩm nào.</div>';
+                list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-4 text-sm">Hôm nay chưa có món nào được mở gom.</div>';
                 return;
             }
             for(let id in products) {
@@ -742,9 +687,9 @@
                         </div>
                         <div class="p-2 sm:p-3 flex flex-col flex-grow">
                             <div class="font-bold text-gray-800 text-xs sm:text-sm mb-1 flex-grow line-clamp-2 leading-tight">${p.name}</div>
-                            <div class="text-red-600 font-extrabold text-xs sm:text-sm mb-2">${formatPrice(p.price)}</div>
+                            <div class="text-red-600 font-extrabold text-xs sm:text-sm mb-2">Dự kiến: ${formatPrice(p.price)}</div>
                             ${qty === 0 
-                                ? `<button onclick="changeQty('${id}', 1)" class="w-full bg-blue-50 text-blue-600 border border-blue-200 py-1.5 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-100 transition">Thêm vào giỏ</button>`
+                                ? `<button onclick="changeQty('${id}', 1)" class="w-full bg-blue-50 text-blue-600 border border-blue-200 py-1.5 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-100 transition">Chọn món này</button>`
                                 : `<div class="flex items-center justify-between bg-blue-50 rounded-lg border border-blue-200 p-0.5">
                                     <button onclick="changeQty('${id}', -1)" class="w-7 h-7 sm:w-8 sm:h-8 bg-white text-blue-600 rounded shadow-sm font-bold text-base leading-none">-</button>
                                     <span class="font-extrabold text-blue-800 text-xs sm:text-sm">${qty}</span>
@@ -782,17 +727,17 @@
                     </div>
                 `;
             }
-            if(Object.keys(cart).length === 0) container.innerHTML = 'Chưa có sản phẩm nào.';
+            if(Object.keys(cart).length === 0) container.innerHTML = 'Chưa chọn món nào.';
             totalEl.innerText = formatPrice(total);
         }
 
         function placeOrder() {
-            if (Object.keys(cart).length === 0) return showModal('Giỏ hàng trống', 'Vui lòng chọn ít nhất 1 sản phẩm.');
+            if (Object.keys(cart).length === 0) return showModal('Chưa chọn món', 'Vui lòng chọn ít nhất 1 món vào phiếu đăng ký.');
             const name = document.getElementById('customerName').value.trim();
-            if (!name) return showModal('Thiếu thông tin', 'Vui lòng nhập họ tên người đặt.');
+            if (!name) return showModal('Thiếu thông tin', 'Vui lòng nhập tên hoặc biệt danh của bạn.');
 
             db.ref('orders').push({ customer: { name }, items: cart, timestamp: Date.now(), status: 'pending' }).then(() => {
-                showModal('🎉 Đặt hàng thành công!', 'Đơn hàng đã được gửi đi.');
+                showModal('🎉 Đã gửi phiếu đăng ký!', 'Ghi nhận thành công. Người gom đơn sẽ liên hệ xác nhận qua Lotus Chat.');
                 cart = {}; document.getElementById('customerName').value = '';
                 renderProductsForBuyer(); renderCart();
             });
@@ -821,15 +766,15 @@
             const name = document.getElementById('newProductName').value.trim();
             const price = parseInt(document.getElementById('newProductPrice').value);
 
-            if(!name || isNaN(price)) return showModal('Lỗi', 'Nhập đầy đủ tên và giá hợp lệ.');
+            if(!name || isNaN(price)) return showModal('Lỗi', 'Nhập đầy đủ tên món và mức chi phí hợp lệ.');
             let currentImg = editId && products[editId] ? products[editId].image : "";
             let imageToSave = finalCroppedBase64 || currentImg;
 
             const productData = { name, price, image: imageToSave };
             if (editId) {
-                db.ref('products/' + editId).update(productData).then(() => { showModal('Thành công', 'Đã cập nhật sản phẩm.'); resetProductForm(); });
+                db.ref('products/' + editId).update(productData).then(() => { showModal('Thành công', 'Đã cập nhật món.'); resetProductForm(); });
             } else {
-                db.ref('products').push(productData).then(() => { showModal('Thành công', 'Đã thêm sản phẩm mới.'); resetProductForm(); });
+                db.ref('products').push(productData).then(() => { showModal('Thành công', 'Đã thêm món mới vào sổ tay.'); resetProductForm(); });
             }
         }
 
@@ -838,7 +783,7 @@
             document.getElementById('editProductId').value = id;
             document.getElementById('newProductName').value = p.name;
             document.getElementById('newProductPrice').value = p.price;
-            document.getElementById('productFormTitle').innerText = "Cập nhật sản phẩm";
+            document.getElementById('productFormTitle').innerText = "Cập nhật thông tin món";
             document.getElementById('saveProductBtn').innerText = "Lưu Thay Đổi";
             document.getElementById('cancelEditBtn').classList.remove('hidden');
             finalCroppedBase64 = ""; window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -847,27 +792,23 @@
         function resetProductForm() {
             document.getElementById('editProductId').value = ''; document.getElementById('newProductName').value = '';
             document.getElementById('newProductPrice').value = ''; document.getElementById('newProductImage').value = '';
-            document.getElementById('productFormTitle').innerText = "Thêm sản phẩm mới";
-            document.getElementById('saveProductBtn').innerText = "Thêm Sản Phẩm";
+            document.getElementById('productFormTitle').innerText = "Thêm món mới vào sổ tay";
+            document.getElementById('saveProductBtn').innerText = "Thêm Món";
             document.getElementById('cancelEditBtn').classList.add('hidden'); finalCroppedBase64 = "";
         }
 
         function deleteProduct(id) {
-            showConfirmModal("Xóa Sản Phẩm", "Bạn có chắc muốn xóa vĩnh viễn sản phẩm này?", () => db.ref('products/' + id).remove());
+            showConfirmModal("Xóa Món", "Bạn có chắc muốn xóa vĩnh viễn món này khỏi sổ tay?", () => db.ref('products/' + id).remove());
         }
 
         function savePaymentSettings() {
             let newSettings = {
-                momoQr: paymentSettings.momoQr || "", momoInfo: document.getElementById('momoInfoInput').value,
-                zaloQr: paymentSettings.zaloQr || "", zaloInfo: document.getElementById('zaloInfoInput').value
+                momoQr: paymentSettings.momoQr || "",
+                momoInfo: document.getElementById('momoInfoInput').value,
+                zaloQr: paymentSettings.zaloQr || "",
+                zaloInfo: document.getElementById('zaloInfoInput').value
             };
-            const mF = document.getElementById('momoQrInput'), zF = document.getElementById('zaloQrInput');
-            let processed = 0, totalToProcess = (mF.files.length > 0 ? 1 : 0) + (zF.files.length > 0 ? 1 : 0);
-
-            if (totalToProcess === 0) return db.ref('settings/payment').set(newSettings).then(() => showModal('Thành công', 'Đã lưu cấu hình thanh toán.'));
-
-            if (mF.files.length > 0) fileToBase64(mF.files[0], (b64) => { newSettings.momoQr = b64; processed++; if(processed === totalToProcess) db.ref('settings/payment').set(newSettings).then(() => showModal('Xong', 'Đã lưu thanh toán.')); });
-            if (zF.files.length > 0) fileToBase64(zF.files[0], (b64) => { newSettings.zaloQr = b64; processed++; if(processed === totalToProcess) db.ref('settings/payment').set(newSettings).then(() => showModal('Xong', 'Đã lưu thanh toán.')); });
+            db.ref('settings/payment').set(newSettings).then(() => showModal('Thành công', 'Đã lưu ghi chú đối soát nội bộ.'));
         }
 
         function changePassword() {
@@ -905,7 +846,7 @@
             });
         }
 
-        function adminLogout() { isAdminUnlocked = false; switchTab('buyer'); showModal('Đăng xuất', 'Đã thoát phiên quản trị.'); }
+        function adminLogout() { isAdminUnlocked = false; switchTab('buyer'); showModal('Đã thoát', 'Đã thoát khu vực quản lý gom đơn.'); }
 
         function switchAdminTab(tab) {
             ['Orders', 'Products', 'Settings'].forEach(t => { document.getElementById('admin' + t).classList.add('hidden'); document.getElementById('tab' + t).className = "px-3 sm:px-4 py-1.5 sm:py-2 text-gray-500 font-semibold text-xs sm:text-base transition"; });
