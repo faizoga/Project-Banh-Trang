@@ -688,4 +688,191 @@
                             ${qty === 0 
                                 ? `<button onclick="changeQty('${id}', 1)" class="w-full bg-blue-50 text-blue-600 border border-blue-200 py-1.5 rounded-lg text-xs sm:text-sm font-bold hover:bg-blue-100 transition">Chọn món</button>`
                                 : `<div class="flex items-center justify-between bg-blue-50 rounded-lg border border-blue-200 p-0.5">
-                                    <button onclick="changeQty('${id}', -1)" class="w-7 h-7 sm:w-8 sm:h-8 bg-white text-blue-600
+                                    <button onclick="changeQty('${id}', -1)" class="w-7 h-7 sm:w-8 sm:h-8 bg-white text-blue-600 rounded shadow-sm font-bold text-base leading-none">-</button>
+                                    <span class="font-extrabold text-blue-800 text-xs sm:text-sm">${qty}</span>
+                                    <button onclick="changeQty('${id}', 1)" class="w-7 h-7 sm:w-8 sm:h-8 bg-white text-blue-600 rounded shadow-sm font-bold text-base leading-none">+</button>
+                                   </div>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function changeQty(id, delta) {
+            if (!cart[id] && delta > 0) cart[id] = { qty: 1, name: products[id].name, price: products[id].price, image: products[id].image }; 
+            else if (cart[id]) {
+                cart[id].qty += delta;
+                if (cart[id].qty <= 0) delete cart[id];
+            }
+            renderProductsForBuyer(); renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContainer');
+            const totalEl = document.getElementById('cartTotal');
+            container.innerHTML = '';
+            let total = 0;
+            for (let id in cart) {
+                const item = cart[id];
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center border-b pb-1.5 mb-1.5 text-xs sm:text-sm">
+                        <div class="min-w-0 pr-2"><div class="font-bold text-gray-800 truncate">${item.name}</div><div class="text-gray-500 text-[11px]">${formatPrice(item.price)} x ${item.qty}</div></div>
+                        <div class="font-bold text-red-600 flex-shrink-0">${formatPrice(itemTotal)}</div>
+                    </div>
+                `;
+            }
+            if(Object.keys(cart).length === 0) container.innerHTML = 'Bạn chưa chọn món nào nè.';
+            totalEl.innerText = formatPrice(total);
+        }
+
+        function placeOrder() {
+            if (Object.keys(cart).length === 0) return showModal('Chưa chọn món', 'Bạn chọn ít nhất 1 món trước khi chốt nha.');
+            const name = document.getElementById('customerName').value.trim();
+            if (!name) return showModal('Thiếu tên rồi', 'Nhập tên người nhận để Sinnie dễ chia phần nha.');
+
+            db.ref('orders').push({ customer: { name }, items: cart, timestamp: Date.now(), status: 'pending' }).then(() => {
+                showModal('🎉 Đã chốt món!', 'Sinnie đã nhận được phần bạn chọn và sẽ nhắn xác nhận trong nhóm riêng nha.');
+                cart = {}; document.getElementById('customerName').value = '';
+                renderProductsForBuyer(); renderCart();
+            });
+        }
+
+        function renderProductsForAdmin() {
+            const list = document.getElementById('adminProductList');
+            list.innerHTML = '';
+            for(let id in products) {
+                const p = products[id];
+                list.innerHTML += `
+                    <div class="border rounded-xl p-2.5 sm:p-3 flex items-center bg-gray-50 shadow-sm">
+                        <img src="${p.image || ''}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover mr-2.5 sm:mr-3 border bg-white flex-shrink-0">
+                        <div class="flex-grow min-w-0"><div class="font-bold text-xs sm:text-sm text-gray-800 truncate">${p.name}</div><div class="text-red-600 font-extrabold text-xs sm:text-sm">${formatPrice(p.price)}</div></div>
+                        <button onclick="editProduct('${id}')" class="text-blue-600 p-1.5 hover:bg-blue-100 rounded-lg mr-1 transition" title="Sửa">✏️</button>
+                        <button onclick="deleteProduct('${id}')" class="text-red-500 p-1.5 hover:bg-red-100 rounded-lg transition" title="Xóa">🗑️</button>
+                    </div>
+                `;
+            }
+        }
+
+        function fileToBase64(file, callback) { const reader = new FileReader(); reader.onload = function(e) { callback(e.target.result); }; reader.readAsDataURL(file); }
+
+        function saveProduct() {
+            const editId = document.getElementById('editProductId').value;
+            const name = document.getElementById('newProductName').value.trim();
+            const price = parseInt(document.getElementById('newProductPrice').value);
+
+            if(!name || isNaN(price)) return showModal('Lỗi', 'Nhập đầy đủ tên món và mức chi phí hợp lệ.');
+            let currentImg = editId && products[editId] ? products[editId].image : "";
+            let imageToSave = finalCroppedBase64 || currentImg;
+
+            const productData = { name, price, image: imageToSave };
+            if (editId) {
+                db.ref('products/' + editId).update(productData).then(() => { showModal('Thành công', 'Đã cập nhật món.'); resetProductForm(); });
+            } else {
+                db.ref('products').push(productData).then(() => { showModal('Thành công', 'Đã thêm món mới vào menu.'); resetProductForm(); });
+            }
+        }
+
+        function editProduct(id) {
+            const p = products[id]; if(!p) return;
+            document.getElementById('editProductId').value = id;
+            document.getElementById('newProductName').value = p.name;
+            document.getElementById('newProductPrice').value = p.price;
+            document.getElementById('productFormTitle').innerText = "Cập nhật thông tin món";
+            document.getElementById('saveProductBtn').innerText = "Lưu Thay Đổi";
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            finalCroppedBase64 = ""; window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetProductForm() {
+            document.getElementById('editProductId').value = ''; document.getElementById('newProductName').value = '';
+            document.getElementById('newProductPrice').value = ''; document.getElementById('newProductImage').value = '';
+            document.getElementById('productFormTitle').innerText = "Thêm món mới vào menu";
+            document.getElementById('saveProductBtn').innerText = "Thêm Món";
+            document.getElementById('cancelEditBtn').classList.add('hidden'); finalCroppedBase64 = "";
+        }
+
+        function deleteProduct(id) {
+            showConfirmModal("Xóa Món", "Bạn có chắc muốn xóa vĩnh viễn món này khỏi menu?", () => db.ref('products/' + id).remove());
+        }
+
+        function savePaymentSettings() {
+            let newSettings = {
+                momoQr: paymentSettings.momoQr || "",
+                momoInfo: document.getElementById('momoInfoInput').value,
+                zaloQr: paymentSettings.zaloQr || "",
+                zaloInfo: document.getElementById('zaloInfoInput').value
+            };
+            db.ref('settings/payment').set(newSettings).then(() => showModal('Thành công', 'Đã lưu ghi chú chia bill.'));
+        }
+
+        function changePassword() {
+            const oldP = document.getElementById('oldPwd').value, newP = document.getElementById('newPwd').value, confP = document.getElementById('confirmNewPwd').value;
+            if (!oldP || !newP || !confP) return showModal('Lỗi', 'Nhập đầy đủ thông tin mật khẩu.');
+            if (newP !== confP) return showModal('Lỗi', 'Mật khẩu xác nhận không khớp.');
+            db.ref('settings/adminAccount').once('value').then(snapshot => {
+                const acc = snapshot.val() || { email: "haiconheo1306@gmail.com", password: "123" };
+                if (oldP !== acc.password) return showModal('Lỗi', 'Mật khẩu hiện tại không đúng.');
+                db.ref('settings/adminAccount').set({ email: acc.email, password: newP }).then(() => {
+                    document.getElementById('oldPwd').value = ''; document.getElementById('newPwd').value = ''; document.getElementById('confirmNewPwd').value = '';
+                    showModal('Thành công', 'Đổi mật khẩu thành công!');
+                });
+            });
+        }
+
+        function switchTab(tab) {
+            if (tab === 'seller') {
+                if (!isAdminUnlocked) { document.getElementById('pwdModal').classList.remove('hidden'); return; }
+            }
+            document.getElementById('buyerView').classList.add('hidden'); document.getElementById('sellerView').classList.add('hidden');
+            if (tab === 'buyer') document.getElementById('buyerView').classList.remove('hidden'); else document.getElementById('sellerView').classList.remove('hidden');
+        }
+
+        function cancelPwd() { document.getElementById('pwdModal').classList.add('hidden'); document.getElementById('adminPwdInput').value = ''; }
+
+        function checkPwd() {
+            const pwd = document.getElementById('adminPwdInput').value;
+            db.ref('settings/adminAccount').once('value').then(snapshot => {
+                const acc = snapshot.val() || { password: "123" };
+                if (pwd === acc.password) {
+                    isAdminUnlocked = true; document.getElementById('pwdModal').classList.add('hidden'); document.getElementById('adminPwdInput').value = '';
+                    switchTab('seller');
+                } else showModal('Lỗi', 'Mật khẩu không chính xác!');
+            });
+        }
+
+        function adminLogout() { isAdminUnlocked = false; switchTab('buyer'); showModal('Đã thoát', 'Đã thoát Góc của Sinnie.'); }
+
+        function switchAdminTab(tab) {
+            ['Orders', 'Products', 'Settings'].forEach(t => { document.getElementById('admin' + t).classList.add('hidden'); document.getElementById('tab' + t).className = "px-3 sm:px-4 py-1.5 sm:py-2 text-gray-500 font-semibold text-xs sm:text-base transition"; });
+            document.getElementById('admin' + (tab.charAt(0).toUpperCase() + tab.slice(1))).classList.remove('hidden');
+            document.getElementById('tab' + (tab.charAt(0).toUpperCase() + tab.slice(1))).className = "px-3 sm:px-4 py-1.5 sm:py-2 border-b-2 border-blue-600 text-blue-600 font-bold text-xs sm:text-base transition";
+        }
+
+        function formatPrice(num) { return num.toLocaleString('vi-VN') + 'đ'; }
+
+        let modalCb = null;
+        function showModal(title, body, cb = null) {
+            document.getElementById('modalTitle').innerText = title; document.getElementById('modalBody').innerText = body;
+            document.getElementById('customModal').classList.remove('hidden'); modalCb = cb;
+        }
+        function closeModal() { document.getElementById('customModal').classList.add('hidden'); if(modalCb) { modalCb(); modalCb = null; } }
+
+        let confirmCb = null;
+        function showConfirmModal(title, body, cb) {
+            document.getElementById('confirmTitle').innerText = title; document.getElementById('confirmBody').innerText = body;
+            document.getElementById('confirmModal').classList.remove('hidden'); confirmCb = cb;
+        }
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); confirmCb = null; }
+        
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            if(confirmCb) { confirmCb(); confirmCb = null; }
+        });
+
+        window.addEventListener('DOMContentLoaded', initData);
+    </script>
+</body>
+</html>
